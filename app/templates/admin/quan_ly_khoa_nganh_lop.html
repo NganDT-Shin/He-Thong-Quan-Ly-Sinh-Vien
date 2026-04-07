@@ -1,0 +1,230 @@
+{% extends 'base.html' %}
+
+{% block title %}Quản lý Khoa/Ngành/Lớp{% endblock %}
+{% block page_title %}Quản lý Khoa / Ngành / Lớp{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- KHOA -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-building me-2"></i>Khoa ({{ khoas|length }})</span>
+                <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modalThemKhoa">
+                    <i class="bi bi-plus"></i>
+                </button>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Mã</th>
+                            <th>Tên Khoa</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for k in khoas %}
+                        <tr>
+                            <td><code>{{ k.MaKhoa }}</code></td>
+                            <td>{{ k.TenKhoa }}</td>
+                            <td>
+                                <a href="{{ url_for('cms.xoa_khoa', ma=k.MaKhoa) }}" 
+                                   class="btn btn-sm btn-outline-danger"
+                                   onclick="return confirm('Xóa khoa này?')">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="3" class="text-muted text-center">Chưa có dữ liệu</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- NGÀNH -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-diagram-3 me-2"></i>Ngành ({{ nganhs|length }})</span>
+                <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#modalThemNganh">
+                    <i class="bi bi-plus"></i>
+                </button>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Mã</th>
+                            <th>Tên Ngành</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for n in nganhs %}
+                        <tr>
+                            <td><code>{{ n.MaNganh }}</code></td>
+                            <td>{{ n.TenNganh }}<br><small class="text-muted">{{ n.khoa.TenKhoa if n.khoa else '' }}</small></td>
+                            <td>
+                                <a href="{{ url_for('cms.xoa_nganh', ma=n.MaNganh) }}" 
+                                   class="btn btn-sm btn-outline-danger"
+                                   onclick="return confirm('Xóa ngành này?')">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="3" class="text-muted text-center">Chưa có dữ liệu</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- LỚP -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-people me-2"></i>Lớp ({{ lops|length }})</span>
+                <button class="btn btn-sm btn-info" data-bs-toggle="modal" data-bs-target="#modalThemLop">
+                    <i class="bi bi-plus"></i>
+                </button>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Mã</th>
+                            <th>Tên Lớp</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for l in lops %}
+                        <tr>
+                            <td><code>{{ l.MaLop }}</code></td>
+                            <td>{{ l.TenLop }}<br><small class="text-muted">{{ l.nganh.TenNganh if l.nganh else '' }}</small></td>
+                            <td>
+                                <a href="{{ url_for('cms.xoa_lop', ma=l.MaLop) }}" 
+                                   class="btn btn-sm btn-outline-danger"
+                                   onclick="return confirm('Xóa lớp này?')">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="3" class="text-muted text-center">Chưa có dữ liệu</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Thêm Khoa -->
+<div class="modal fade" id="modalThemKhoa" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('cms.them_khoa') }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Thêm Khoa mới</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Mã Khoa (2 ký tự)</label>
+                        <input type="text" name="MaKhoa" class="form-control" maxlength="2" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Tên Khoa</label>
+                        <input type="text" name="TenKhoa" class="form-control" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Thêm</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Thêm Ngành -->
+<div class="modal fade" id="modalThemNganh" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('cms.them_nganh') }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Thêm Ngành mới</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Mã Ngành (4 ký tự)</label>
+                        <input type="text" name="MaNganh" class="form-control" maxlength="4" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Tên Ngành</label>
+                        <input type="text" name="TenNganh" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Thuộc Khoa</label>
+                        <select name="MaKhoa" class="form-select" required>
+                            <option value="">-- Chọn khoa --</option>
+                            {% for k in khoas %}
+                            <option value="{{ k.MaKhoa }}">{{ k.TenKhoa }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-success">Thêm</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Thêm Lớp -->
+<div class="modal fade" id="modalThemLop" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('cms.them_lop') }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Thêm Lớp mới</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Mã Lớp (tối đa 11 ký tự)</label>
+                        <input type="text" name="MaLop" class="form-control" maxlength="11" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Tên Lớp</label>
+                        <input type="text" name="TenLop" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Thuộc Ngành</label>
+                        <select name="MaNganh" class="form-select" required>
+                            <option value="">-- Chọn ngành --</option>
+                            {% for n in nganhs %}
+                            <option value="{{ n.MaNganh }}">{{ n.TenNganh }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-info">Thêm</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+
+{% block title %}Quản lý Điểm{% endblock %}
+{% block page_title %}Quản lý Điểm{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Form nhập điểm -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-plus-circle me-2"></i>Nhập điểm mới
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('diem.them_diem') }}">
+                    <div class="mb-3">
+                        <label class="form-label">Sinh viên</label>
+                        <select name="MaSV" class="form-select" required>
+                            <option value="">-- Chọn sinh viên --</option>
+                            {% for sv in sinhviens %}
+                            <option value="{{ sv.MaSV }}">{{ sv.MaSV }} - {{ sv.HoTen }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Môn học</label>
+                        <select name="MaMH" class="form-select" required>
+                            <option value="">-- Chọn môn học --</option>
+                            {% for mh in monhocs %}
+                            <option value="{{ mh.MaMH }}">{{ mh.MaMH }} - {{ mh.TenMH }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Điểm (0 - 10)</label>
+                        <input type="number" name="Diem" class="form-control" 
+                               min="0" max="10" step="0.01" required placeholder="VD: 8.5">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-save me-1"></i>Lưu điểm
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bảng điểm -->
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-table me-2"></i>Bảng điểm ({{ ketquas|length }} bản ghi)
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Mã SV</th>
+                            <th>Họ tên</th>
+                            <th>Môn học</th>
+                            <th class="text-center">Điểm</th>
+                            <th class="text-center">Xếp loại</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for kq, sv, mh in ketquas %}
+                        <tr>
+                            <td><code>{{ sv.MaSV }}</code></td>
+                            <td>{{ sv.HoTen }}</td>
+                            <td>{{ mh.TenMH }}</td>
+                            <td class="text-center">
+                                <strong>{{ "%.2f"|format(kq.Diem) if kq.Diem else '-' }}</strong>
+                            </td>
+                            <td class="text-center">
+                                {% if kq.Diem %}
+                                    {% if kq.Diem >= 8.5 %}
+                                        <span class="badge bg-success">Giỏi</span>
+                                    {% elif kq.Diem >= 7.0 %}
+                                        <span class="badge bg-primary">Khá</span>
+                                    {% elif kq.Diem >= 5.0 %}
+                                        <span class="badge bg-warning">TB</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Yếu</span>
+                                    {% endif %}
+                                {% endif %}
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary" 
+                                        data-bs-toggle="modal" 
+                                        data-bs-target="#modalSua{{ loop.index }}">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <a href="{{ url_for('diem.xoa_diem', ma_sv=sv.MaSV, ma_mh=mh.MaMH) }}" 
+                                   class="btn btn-sm btn-outline-danger"
+                                   onclick="return confirm('Xóa điểm này?')">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+
+                        <!-- Modal Sửa điểm -->
+                        <div class="modal fade" id="modalSua{{ loop.index }}" tabindex="-1">
+                            <div class="modal-dialog modal-sm">
+                                <div class="modal-content">
+                                    <form method="POST" action="{{ url_for('diem.sua_diem') }}">
+                                        <input type="hidden" name="MaSV" value="{{ sv.MaSV }}">
+                                        <input type="hidden" name="MaMH" value="{{ mh.MaMH }}">
+                                        <div class="modal-header">
+                                            <h6 class="modal-title">Sửa điểm</h6>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <p class="mb-2"><strong>{{ sv.HoTen }}</strong></p>
+                                            <p class="text-muted mb-3">{{ mh.TenMH }}</p>
+                                            <input type="number" name="Diem" class="form-control" 
+                                                   min="0" max="10" step="0.01" 
+                                                   value="{{ kq.Diem }}" required>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="submit" class="btn btn-primary">Lưu</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-muted text-center py-4">
+                                Chưa có dữ liệu điểm. Hãy nhập điểm ở form bên trái.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

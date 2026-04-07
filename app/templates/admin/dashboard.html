@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Hệ thống QLSV{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Thống kê tổng quan -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="text-muted mb-1">Sinh viên</h6>
+                    <h3 class="mb-0">{{ stats.sinh_vien }}</h3>
+                </div>
+                <i class="bi bi-people stat-icon text-primary"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card success">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="text-muted mb-1">Hồ sơ xét tuyển</h6>
+                    <h3 class="mb-0">{{ stats.ho_so }}</h3>
+                </div>
+                <i class="bi bi-file-earmark-text stat-icon text-success"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card warning">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="text-muted mb-1">Lớp học</h6>
+                    <h3 class="mb-0">{{ stats.lop }}</h3>
+                </div>
+                <i class="bi bi-people-fill stat-icon text-warning"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card info">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="text-muted mb-1">Môn học</h6>
+                    <h3 class="mb-0">{{ stats.mon_hoc }}</h3>
+                </div>
+                <i class="bi bi-book stat-icon text-info"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Row 2: Thống kê đào tạo -->
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body text-center">
+                <i class="bi bi-building fs-1 text-primary opacity-50"></i>
+                <h4 class="mt-2">{{ stats.khoa }}</h4>
+                <p class="text-muted mb-0">Khoa</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body text-center">
+                <i class="bi bi-diagram-3 fs-1 text-success opacity-50"></i>
+                <h4 class="mt-2">{{ stats.nganh }}</h4>
+                <p class="text-muted mb-0">Ngành đào tạo</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-lightning-charge me-2"></i>Thao tác nhanh
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('xettuyen.quan_ly_xettuyen') }}" class="btn btn-outline-primary text-start">
+                        <i class="bi bi-file-earmark-plus me-2"></i>Quản lý hồ sơ xét tuyển
+                    </a>
+                    <a href="{{ url_for('diem.quan_ly_diem') }}" class="btn btn-outline-success text-start">
+                        <i class="bi bi-pencil-square me-2"></i>Nhập điểm sinh viên
+                    </a>
+                    <a href="{{ url_for('thongbao.gui_thong_bao') }}" class="btn btn-outline-info text-start">
+                        <i class="bi bi-send me-2"></i>Gửi thông báo
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-info-circle me-2"></i>Thông tin hệ thống
+            </div>
+            <div class="card-body">
+                <table class="table table-sm mb-0">
+                    <tr>
+                        <td class="text-muted">Đăng nhập với:</td>
+                        <td><strong>{{ current_user.TenQT }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Quyền hạn:</td>
+                        <td>
+                            <span class="badge bg-danger">{{ current_user.Quyen }}</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">Phiên bản:</td>
+                        <td>v1.0.0</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

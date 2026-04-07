@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}Gửi Thông báo{% endblock %}
+{% block page_title %}Gửi Thông báo{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Form gửi thông báo -->
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-send me-2"></i>Tạo thông báo mới
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('thongbao.them_thongbao') }}">
+                    <div class="mb-3">
+                        <label class="form-label">Mã thông báo</label>
+                        <input type="text" name="MaTB" class="form-control" maxlength="100" required
+                               placeholder="VD: TB001">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Nội dung thông báo</label>
+                        <textarea name="NoiDung" class="form-control" rows="4" required
+                                  placeholder="Nhập nội dung thông báo..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-send me-1"></i>Gửi thông báo
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Danh sách thông báo -->
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-bell me-2"></i>Danh sách thông báo ({{ thongbaos|length }})
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Mã TB</th>
+                            <th>Nội dung</th>
+                            <th>Ngày gửi</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tb in thongbaos %}
+                        <tr>
+                            <td><code>{{ tb.MaTB }}</code></td>
+                            <td>{{ tb.NoiDung }}</td>
+                            <td>
+                                <small class="text-muted">
+                                    {{ tb.NgayGui.strftime('%d/%m/%Y') if tb.NgayGui else '-' }}
+                                </small>
+                            </td>
+                            <td>
+                                <a href="{{ url_for('thongbao.xoa_thongbao', ma=tb.MaTB) }}" 
+                                   class="btn btn-sm btn-outline-danger"
+                                   onclick="return confirm('Xóa thông báo này?')">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="text-muted text-center py-4">Chưa có thông báo nào</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

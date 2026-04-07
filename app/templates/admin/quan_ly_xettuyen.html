@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}Quản lý Xét tuyển{% endblock %}
+{% block page_title %}Hồ sơ Xét tuyển{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-file-earmark-text me-2"></i>Danh sách Hồ sơ ({{ hosos|length }})</span>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalThemHS">
+            <i class="bi bi-plus me-1"></i>Thêm hồ sơ
+        </button>
+    </div>
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Mã HSO</th>
+                    <th>Mã TK</th>
+                    <th>Họ tên</th>
+                    <th>CCCD</th>
+                    <th>SĐT</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for hs in hosos %}
+                <tr>
+                    <td><code>{{ hs.MaHSO }}</code></td>
+                    <td>{{ hs.MaTK or '-' }}</td>
+                    <td><strong>{{ hs.HoTen }}</strong></td>
+                    <td>{{ hs.CCCD or '-' }}</td>
+                    <td>{{ hs.SDT or '-' }}</td>
+                    <td>
+                        <a href="{{ url_for('xettuyen.xoa_hoso', ma=hs.MaHSO) }}" 
+                           class="btn btn-sm btn-outline-danger"
+                           onclick="return confirm('Xóa hồ sơ này?')">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-muted text-center py-4">Chưa có hồ sơ nào</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal Thêm Hồ sơ -->
+<div class="modal fade" id="modalThemHS" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('xettuyen.them_hoso') }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Thêm Hồ sơ xét tuyển</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label class="form-label">Mã Hồ sơ (5 ký tự)</label>
+                            <input type="text" name="MaHSO" class="form-control" maxlength="5" required>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label class="form-label">Mã TK <small class="text-muted">(tùy chọn)</small></label>
+                            <input type="text" name="MaTK" class="form-control" maxlength="4">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Họ tên</label>
+                        <input type="text" name="HoTen" class="form-control" required>
+                    </div>
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label class="form-label">Số CCCD</label>
+                            <input type="text" name="CCCD" class="form-control" maxlength="12">
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label class="form-label">Số điện thoại</label>
+                            <input type="text" name="SDT" class="form-control" maxlength="10">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Thêm</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

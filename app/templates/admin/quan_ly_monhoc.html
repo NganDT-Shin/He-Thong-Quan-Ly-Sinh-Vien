@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}Quản lý Môn học{% endblock %}
+{% block page_title %}Quản lý Môn học{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-book me-2"></i>Danh sách Môn học ({{ monhocs|length }})</span>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalThemMH">
+            <i class="bi bi-plus me-1"></i>Thêm môn học
+        </button>
+    </div>
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th style="width:120px">Mã MH</th>
+                    <th>Tên Môn học</th>
+                    <th style="width:100px" class="text-center">Số TC</th>
+                    <th style="width:80px"></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for mh in monhocs %}
+                <tr>
+                    <td><code>{{ mh.MaMH }}</code></td>
+                    <td>{{ mh.TenMH }}</td>
+                    <td class="text-center"><span class="badge bg-info">{{ mh.SoTinChi }}</span></td>
+                    <td>
+                        <a href="{{ url_for('cms.xoa_monhoc', ma=mh.MaMH) }}" 
+                           class="btn btn-sm btn-outline-danger"
+                           onclick="return confirm('Xóa môn học này?')">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4" class="text-muted text-center py-4">Chưa có môn học nào</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal Thêm Môn học -->
+<div class="modal fade" id="modalThemMH" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('cms.them_monhoc') }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Thêm Môn học mới</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Mã Môn học (tối đa 7 ký tự)</label>
+                        <input type="text" name="MaMH" class="form-control" maxlength="7" required 
+                               placeholder="VD: CSDL01">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Tên Môn học</label>
+                        <input type="text" name="TenMH" class="form-control" required
+                               placeholder="VD: Cơ sở dữ liệu nâng cao">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Số tín chỉ</label>
+                        <input type="number" name="SoTinChi" class="form-control" min="1" max="9" required value="3">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Thêm</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
